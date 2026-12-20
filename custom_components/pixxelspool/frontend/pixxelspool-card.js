@@ -534,8 +534,9 @@ class PixxelSpoolCard extends HTMLElement {
       ids.forEach((i) => by.delete(i));
       if (here.length || !c.reserve) tabs.push({ name: c.name, n: here.length, rows: c.reserve ? null : c.rows, here });
     }
-    const rest = all.filter((x) => !x.storage_slot || by.has(x.storage_slot));       // no slot (or no shelves given): by storage name
-    for (const name of new Set(rest.map((x) => x.cabinet || t("no_slot")))) { const here = rest.filter((x) => (x.cabinet || t("no_slot")) === name); tabs.push({ name, n: here.length, rows: null, here }); }
+    // no slot (or no shelves given): by storage name. A spool in the AMS whose slot was given free is in the AMS, not without a slot
+    const ams = t("in_ams"), inAms = ams[0].toUpperCase() + ams.slice(1), of = (x) => x.cabinet || (x.location === "ams" ? inAms : t("no_slot")), rest = all.filter((x) => !x.storage_slot || by.has(x.storage_slot));
+    for (const name of new Set(rest.map(of))) { const here = rest.filter((x) => of(x) === name); tabs.push({ name, n: here.length, rows: null, here }); }
     const one = this._c.shelf && tabs.filter((x) => x.name === this._c.shelf); if (one?.length) tabs.splice(0, tabs.length, ...one);
     if (hits) for (const x of tabs) x.n = x.here.filter((y) => hits.has(y)).length;
     let at = Math.min(this._tab || 0, tabs.length - 1); if (hits && !tabs[at]?.n) at = Math.max(0, tabs.findIndex((x) => x.n));      // the shelf where something was found

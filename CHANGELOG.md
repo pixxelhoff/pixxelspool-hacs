@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 – Spools in the AMS
+
+- **Fixed:** on the storage card, spools in the AMS whose slot was given free no longer count as *Without a slot*. They have a tab of
+  their own, *In the AMS*. Found by @mohoel, thank you!
+
 ## 0.5.0 – Cards for your dashboard
 
 - **Cards for your dashboard:** printers with progress, AMS slots in the color of their spool, your storage as a shelf of
