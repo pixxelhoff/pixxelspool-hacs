@@ -124,6 +124,10 @@ and Home Assistant 2024.12 or newer.
 | **Light off after a print** | Switches the printer's light off some time after the print, once the bed has had time to cool down. Stays on when the next print begins. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fpixxelhoff%2Fpixxelspool-hacs%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpixxelspool%2Flight_off.yaml) |
 | **Message when filament runs low** | Not enough filament for the running print, a spool almost empty or empty, a color below its minimum stock. You choose which. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fpixxelhoff%2Fpixxelspool-hacs%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpixxelspool%2Ffilament_message.yaml) |
 
+**From the community:** [PixxelVoice](https://github.com/mohoel/home-assistant-voice-display#pixxelvoice-ask-for-filament-local)
+by @mohoel lets you ask Home Assistant by voice where a spool is, how much is left and whether it is enough for a print. In
+English and German, read only. Questions about it please to mohoel.
+
 The messages come in English, German, Spanish, French or Dutch. Make one automation for each phone.
 
 PixxelSpool can also send messages through the Home Assistant app by itself, without an automation: Options › Alerts and
