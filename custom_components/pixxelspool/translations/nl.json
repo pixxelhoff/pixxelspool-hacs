@@ -372,6 +372,96 @@
           }
         }
       },
+      "external_left": {
+        "name": "Externe spoel links",
+        "state": {
+          "empty": "Leeg",
+          "occupied": "Bezet"
+        },
+        "state_attributes": {
+          "slot": {
+            "name": "Plek"
+          },
+          "color": {
+            "name": "Kleur"
+          },
+          "colors": {
+            "name": "Kleuren"
+          },
+          "color_name": {
+            "name": "Kleurnaam"
+          },
+          "line": {
+            "name": "Lijn"
+          },
+          "material": {
+            "name": "Materiaal"
+          },
+          "remaining_g": {
+            "name": "Rest (g)"
+          },
+          "remaining_pct": {
+            "name": "Rest (%)"
+          },
+          "storage_slot": {
+            "name": "Plek"
+          },
+          "spool_id": {
+            "name": "Spoelnummer"
+          },
+          "bambu_no": {
+            "name": "Bambu Lab-nummer"
+          },
+          "active": {
+            "name": "In gebruik"
+          }
+        }
+      },
+      "external_right": {
+        "name": "Externe spoel rechts",
+        "state": {
+          "empty": "Leeg",
+          "occupied": "Bezet"
+        },
+        "state_attributes": {
+          "slot": {
+            "name": "Plek"
+          },
+          "color": {
+            "name": "Kleur"
+          },
+          "colors": {
+            "name": "Kleuren"
+          },
+          "color_name": {
+            "name": "Kleurnaam"
+          },
+          "line": {
+            "name": "Lijn"
+          },
+          "material": {
+            "name": "Materiaal"
+          },
+          "remaining_g": {
+            "name": "Rest (g)"
+          },
+          "remaining_pct": {
+            "name": "Rest (%)"
+          },
+          "storage_slot": {
+            "name": "Plek"
+          },
+          "spool_id": {
+            "name": "Spoelnummer"
+          },
+          "bambu_no": {
+            "name": "Bambu Lab-nummer"
+          },
+          "active": {
+            "name": "In gebruik"
+          }
+        }
+      },
       "spool_left": {
         "state_attributes": {
           "color": {

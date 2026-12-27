@@ -5,6 +5,8 @@
 - **All the filament you have printed, in kilometres:** the new sensor *Filament printed*, estimated from weight and material. Needs PixxelSpool
   1.5.1 or newer.
 - **Fixed:** after PixxelSpool was off for the end of one print and all of the next, *Print finished* names the one that has just finished.
+- **Printers with two nozzles:** the two external spool holders are called *External spool left* and *External spool right*. Their entity
+  ids stay.
 
 ## 0.6.1 – Links stay in Home Assistant
 

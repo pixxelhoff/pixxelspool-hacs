@@ -372,6 +372,96 @@
           }
         }
       },
+      "external_left": {
+        "name": "Bobina externa izquierda",
+        "state": {
+          "empty": "Vacía",
+          "occupied": "Ocupada"
+        },
+        "state_attributes": {
+          "slot": {
+            "name": "Ranura"
+          },
+          "color": {
+            "name": "Color"
+          },
+          "colors": {
+            "name": "Colores"
+          },
+          "color_name": {
+            "name": "Nombre del color"
+          },
+          "line": {
+            "name": "Línea"
+          },
+          "material": {
+            "name": "Material"
+          },
+          "remaining_g": {
+            "name": "Restante (g)"
+          },
+          "remaining_pct": {
+            "name": "Restante (%)"
+          },
+          "storage_slot": {
+            "name": "Hueco"
+          },
+          "spool_id": {
+            "name": "Número de bobina"
+          },
+          "bambu_no": {
+            "name": "Número de Bambu Lab"
+          },
+          "active": {
+            "name": "En uso"
+          }
+        }
+      },
+      "external_right": {
+        "name": "Bobina externa derecha",
+        "state": {
+          "empty": "Vacía",
+          "occupied": "Ocupada"
+        },
+        "state_attributes": {
+          "slot": {
+            "name": "Ranura"
+          },
+          "color": {
+            "name": "Color"
+          },
+          "colors": {
+            "name": "Colores"
+          },
+          "color_name": {
+            "name": "Nombre del color"
+          },
+          "line": {
+            "name": "Línea"
+          },
+          "material": {
+            "name": "Material"
+          },
+          "remaining_g": {
+            "name": "Restante (g)"
+          },
+          "remaining_pct": {
+            "name": "Restante (%)"
+          },
+          "storage_slot": {
+            "name": "Hueco"
+          },
+          "spool_id": {
+            "name": "Número de bobina"
+          },
+          "bambu_no": {
+            "name": "Número de Bambu Lab"
+          },
+          "active": {
+            "name": "En uso"
+          }
+        }
+      },
       "spool_left": {
         "state_attributes": {
           "color": {

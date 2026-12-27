@@ -360,7 +360,8 @@ class SlotSensor(PrinterEntity, SensorEntity):
         elif m := re.fullmatch(r"AMS HT (\d+)", name):      # one slot each
             self._attr_translation_key, self._attr_translation_placeholders = "ams_ht", {"n": m[1]}
         elif m := re.fullmatch(r"External spool( \d+)?", name):
-            self._attr_translation_key, self._attr_translation_placeholders = "external_spool", {"n": m[1] or ""}
+            two = sum(1 for s in (self.printer or {}).get("slots") or [] if s.get("external")) > 1      # two nozzles, a holder each: the first one feeds the left
+            self._attr_translation_key, self._attr_translation_placeholders = ("external_right" if m[1] else "external_left", {}) if two else ("external_spool", {"n": m[1] or ""})
         else:
             self._attr_translation_key, self._attr_name = None, name
         want_id(self, slugify((self.printer or {}).get("name") or pid), slugify(name))
