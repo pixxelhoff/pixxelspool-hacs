@@ -1,0 +1,42 @@
+# The release of a version tag (v*) with pixxelspool.zip: HACS installs this file (hacs.json, zip_release), and GitHub counts how
+# often it is downloaded. The release only becomes public once the file is in it: without it HACS could not install the version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to put the ZIP into (e.g. v0.6.1)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Pack
+        run: |
+          [ "v$(jq -r .version custom_components/pixxelspool/manifest.json)" = "$TAG" ] || { echo "manifest.json does not match the tag $TAG"; exit 1; }
+          git archive --format=zip -o pixxelspool.zip "HEAD:custom_components/pixxelspool"
+
+      - name: Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then      # there already: only the file is added
+            have=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            grep -qx pixxelspool.zip <<< "$have" || gh release upload "$TAG" pixxelspool.zip      # a new upload would set its count back to 0
+            exit 0
+          fi
+          awk -v h="## ${TAG#v} " 'index($0, h) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes
+          gh release create "$TAG" --draft --title "${TAG#v}" --notes-file notes pixxelspool.zip
+          gh release edit "$TAG" --draft=false
