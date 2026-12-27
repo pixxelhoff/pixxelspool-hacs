@@ -191,6 +191,14 @@
           }
         }
       },
+      "filament_printed": {
+        "name": "Filament imprimé",
+        "state_attributes": {
+          "grams": {
+            "name": "Grammes"
+          }
+        }
+      },
       "cost_today": {
         "name": "Coût du filament aujourd’hui"
       },

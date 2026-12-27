@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **All the filament you have printed, in kilometres:** the new sensor *Filament printed*, estimated from weight and material. Needs PixxelSpool
+  1.5.1 or newer.
+
 ## 0.6.1 – Links stay in Home Assistant
 
 - **Fixed:** with PixxelSpool as a Home Assistant app, the links on the cards and on the device page open it in Home Assistant instead of

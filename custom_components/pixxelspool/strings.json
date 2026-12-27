@@ -191,6 +191,14 @@
           }
         }
       },
+      "filament_printed": {
+        "name": "Filament printed",
+        "state_attributes": {
+          "grams": {
+            "name": "Grams"
+          }
+        }
+      },
       "cost_today": {
         "name": "Filament cost today"
       },

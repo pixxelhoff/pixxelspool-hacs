@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfMass, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfLength, UnitOfMass, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util, slugify
@@ -28,7 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PixxelSpoolConfigEntry, 
 
     def make(data):
         return [QueueCount(coordinator), Spools(coordinator)] + ([Storage(coordinator)] if "storage" in data else []) + [FreeSlots(coordinator), Shopping(coordinator),
-                UsedToday(coordinator), CostToday(coordinator)] + each_printer(data, printer) + [SpoolLeft(coordinator, s) for s in each_spool(data)]
+                UsedToday(coordinator), CostToday(coordinator)] + ([Printed(coordinator)] if data.get("printed") else []) + each_printer(data, printer) + [SpoolLeft(coordinator, s) for s in each_spool(data)]
 
     forget_spools(coordinator)
     entry.async_on_unload(coordinator.async_add_listener(lambda: forget_spools(coordinator)))
@@ -169,6 +169,27 @@ class UsedToday(HubSensor):
     def extra_state_attributes(self):
         return {"prints": (self.d.get("today") or {}).get("prints"),
                 **({"days": self.d["days"], "currency": self.d.get("currency")} if self.d.get("days") else {})}
+
+
+class Printed(HubSensor):
+    """How long all the filament printed so far is, estimated by PixxelSpool from its weight and material. It goes down when a print is
+    deleted or corrected. Not there with a PixxelSpool that does not send it yet."""
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_native_unit_of_measurement = UnitOfLength.KILOMETERS
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator, "filament_printed")
+
+    @property
+    def native_value(self):
+        m = (self.d.get("printed") or {}).get("m")
+        return round(m / 1000, 3) if m is not None else None
+
+    @property
+    def extra_state_attributes(self):
+        return {"grams": (self.d.get("printed") or {}).get("grams")}
 
 
 class CostToday(HubSensor):

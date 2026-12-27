@@ -191,6 +191,14 @@
           }
         }
       },
+      "filament_printed": {
+        "name": "Filament geprint",
+        "state_attributes": {
+          "grams": {
+            "name": "Gram"
+          }
+        }
+      },
       "cost_today": {
         "name": "Filamentkosten vandaag"
       },
