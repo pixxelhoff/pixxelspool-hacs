@@ -91,6 +91,7 @@ class PixxelSpoolCoordinator(DataUpdateCoordinator[dict]):
                 job = self._running.pop(pid)
                 # after a gap only the same print: another one may have run meanwhile
                 if o.get("state") in ACTIVE or (job and job == p.get("job")):
+                    job = p.get("job") or job       # what the printer finished: PixxelSpool may have been off for the end of one print and all of the next
                     if p.get("state") == "finish":
                         self._fire("print_finished", {**base, "job": job, "next": nxt})
                     else:
