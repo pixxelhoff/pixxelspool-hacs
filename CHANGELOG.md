@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 – All your filament in kilometres
 
 - **All the filament you have printed, in kilometres:** the new sensor *Filament printed*, estimated from weight and material. Needs PixxelSpool
   1.5.1 or newer.
