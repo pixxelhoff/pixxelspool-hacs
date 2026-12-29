@@ -7,6 +7,7 @@ const CARD = "pixxelspool-card";
 const LOGO = new URL("logo.svg", import.meta.url).href;
 const NONE = new Set(["", "unknown", "unavailable", "none", "empty"]);      // "empty": an AMS slot without a spool
 const BUSY = new Set(["prepare", "running", "pause", "slicing"]);
+const calibrates = (p) => !!p.state?.attributes?.calibration && ["prepare", "running"].includes(p.state.state);
 const LOW = 15;      // %: from here on a spool counts as nearly empty
 const PARTS = ["printer", "ams", "storage", "shopping"];
 // the cards in Home Assistant's list: all in one, or one part each. name and text are keys of TEXT
@@ -34,7 +35,7 @@ const TEXT = {
     shop: "Shopping", printers: "Printers & AMS", nothing: "Nothing to buy.", shelf: "Shelf", shelves: "All, to switch between", hint_title: "Leave it empty for the usual name",
     d_all: "Everything on one card: printers, AMS, storage and shopping", d_printer: "What is printing, when it is ready and the colors in the AMS", d_storage: "Your shelf as colors: tap one to see what is left", d_shopping: "Colors to buy and colors on the way",
     spools: ["{0} spool", "{0} spools"], free: "{0} free", slot: "Slot {0}", empty: "Empty", progress: "Progress", ready: "Ready at", left: "{0} left", layer: "Layer {0}/{1}",
-    idle: "Ready", prepare: "Preparing", running: "Printing", pause: "Paused", finish: "Finished", failed: "Failed", slicing: "Slicing", offline: "Off", unknown: "Unknown",
+    idle: "Ready", prepare: "Preparing", running: "Printing", calibrating: "Calibrating", pause: "Paused", finish: "Finished", failed: "Failed", slicing: "Slicing", offline: "Off", unknown: "Unknown",
     storage: "Storage", in_ams: "in the AMS", no_slot: "Without a slot", buy: "To buy", way: "On the way", colors: ["{0} color", "{0} colors"], open: "Show in PixxelSpool", close: "Close",
     e_need: "Needs “{0}” in PixxelSpool 1.4.0-beta.1 or newer (Options › Devices and connections › Home Assistant › In Home Assistant › Entities).", e_off: "Switched off in PixxelSpool: “{0}” (Options › Devices and connections › Home Assistant › In Home Assistant › Entities).",
     e_storage: "Spools in storage (list)", e_shopping: "To buy", e_used: "Filament today", no_printer: "No printer found.", no_such: "Printer “{0}” not found.", occupied: "Occupied",
@@ -50,7 +51,7 @@ const TEXT = {
     shop: "Einkauf", printers: "Drucker & AMS", nothing: "Nichts nachzukaufen.", shelf: "Regal", shelves: "Alle, zum Umschalten", hint_title: "Leer lassen für den üblichen Namen",
     d_all: "Alles auf einer Karte: Drucker, AMS, Lager und Einkauf", d_printer: "Was gerade druckt, wann es fertig ist und die Farben im AMS", d_storage: "Dein Regal als Farben: antippen zeigt, wie viel noch da ist", d_shopping: "Farben zum Nachkaufen und was unterwegs ist",
     spools: ["{0} Rolle", "{0} Rollen"], free: "{0} frei", slot: "Platz {0}", empty: "Leer", progress: "Fortschritt", ready: "Fertig", left: "noch {0}", layer: "Schicht {0}/{1}",
-    idle: "Bereit", prepare: "Bereitet vor", running: "Druckt", pause: "Pausiert", finish: "Fertig", failed: "Fehlgeschlagen", slicing: "Slicet", offline: "Aus", unknown: "Unbekannt",
+    idle: "Bereit", prepare: "Bereitet vor", running: "Druckt", calibrating: "Kalibriert", pause: "Pausiert", finish: "Fertig", failed: "Fehlgeschlagen", slicing: "Slicet", offline: "Aus", unknown: "Unbekannt",
     storage: "Lager", in_ams: "im AMS", no_slot: "Ohne Platz", buy: "Nachkaufen", way: "Unterwegs", colors: ["{0} Farbe", "{0} Farben"], open: "In PixxelSpool zeigen", close: "Schließen",
     e_need: "Dafür muss in PixxelSpool (ab 1.4.0-beta.1) „{0}“ an sein (Optionen › Geräte und Verbindungen › Home Assistant › In Home Assistant › Entitäten).", e_off: "„{0}“ ist in PixxelSpool ausgeschaltet (Optionen › Geräte und Verbindungen › Home Assistant › In Home Assistant › Entitäten).",
     e_storage: "Rollen im Lager (Liste)", e_shopping: "Nachkaufen", e_used: "Filament heute", no_printer: "Kein Drucker gefunden.", no_such: "Drucker „{0}“ nicht gefunden.", occupied: "Belegt",
@@ -66,7 +67,7 @@ const TEXT = {
     shop: "Compras", printers: "Impresoras y AMS", nothing: "No hay nada que comprar.", shelf: "Estante", shelves: "Todos, para cambiar", hint_title: "Déjalo vacío para el nombre habitual",
     d_all: "Todo en una tarjeta: impresoras, AMS, almacén y compras", d_printer: "Qué se imprime, cuándo termina y los colores del AMS", d_storage: "Tu estante en colores: toca uno para ver cuánto queda", d_shopping: "Colores por comprar y los que están en camino",
     spools: ["{0} bobina", "{0} bobinas"], free: "{0} libres", slot: "Hueco {0}", empty: "Vacío", progress: "Progreso", ready: "Termina", left: "quedan {0}", layer: "Capa {0}/{1}",
-    idle: "Lista", prepare: "Preparando", running: "Imprimiendo", pause: "En pausa", finish: "Terminada", failed: "Fallida", slicing: "Laminando", offline: "Apagada", unknown: "Desconocido",
+    idle: "Lista", prepare: "Preparando", running: "Imprimiendo", calibrating: "Calibrando", pause: "En pausa", finish: "Terminada", failed: "Fallida", slicing: "Laminando", offline: "Apagada", unknown: "Desconocido",
     storage: "Almacén", in_ams: "en el AMS", no_slot: "Sin hueco", buy: "Por comprar", way: "En camino", colors: ["{0} color", "{0} colores"], open: "Ver en PixxelSpool", close: "Cerrar",
     e_need: "Necesita «{0}» en PixxelSpool 1.4.0-beta.1 o posterior (Opciones › Dispositivos y conexiones › Home Assistant › En Home Assistant › Entidades).", e_off: "«{0}» está desactivado en PixxelSpool (Opciones › Dispositivos y conexiones › Home Assistant › En Home Assistant › Entidades).",
     e_storage: "Bobinas en el almacén (lista)", e_shopping: "Por comprar", e_used: "Filamento hoy", no_printer: "No se encontró ninguna impresora.", no_such: "No se encontró la impresora «{0}».", occupied: "Ocupado",
@@ -82,7 +83,7 @@ const TEXT = {
     shop: "Achats", printers: "Imprimantes et AMS", nothing: "Rien à racheter.", shelf: "Étagère", shelves: "Toutes, pour basculer", hint_title: "Laisse vide pour le nom habituel",
     d_all: "Tout sur une carte : imprimantes, AMS, stock et achats", d_printer: "Ce qui s’imprime, l’heure de fin et les couleurs de l’AMS", d_storage: "Ton étagère en couleurs : touche-en une pour voir ce qu’il reste", d_shopping: "Les couleurs à racheter et celles en route",
     spools: ["{0} bobine", "{0} bobines"], free: "{0} libres", slot: "Emplacement {0}", empty: "Vide", progress: "Progression", ready: "Fin", left: "encore {0}", layer: "Couche {0}/{1}",
-    idle: "Prête", prepare: "Préparation", running: "Imprime", pause: "En pause", finish: "Terminée", failed: "Échouée", slicing: "Découpe", offline: "Éteinte", unknown: "Inconnu",
+    idle: "Prête", prepare: "Préparation", running: "Imprime", calibrating: "Calibrage", pause: "En pause", finish: "Terminée", failed: "Échouée", slicing: "Découpe", offline: "Éteinte", unknown: "Inconnu",
     storage: "Stock", in_ams: "dans l’AMS", no_slot: "Sans emplacement", buy: "À racheter", way: "En route", colors: ["{0} couleur", "{0} couleurs"], open: "Voir dans PixxelSpool", close: "Fermer",
     e_need: "Nécessite « {0} » dans PixxelSpool 1.4.0-beta.1 ou plus récent (Options › Appareils et connexions › Home Assistant › Dans Home Assistant › Entités).", e_off: "« {0} » est désactivé dans PixxelSpool (Options › Appareils et connexions › Home Assistant › Dans Home Assistant › Entités).",
     e_storage: "Bobines en stock (liste)", e_shopping: "À racheter", e_used: "Filament aujourd’hui", no_printer: "Aucune imprimante trouvée.", no_such: "Imprimante « {0} » introuvable.", occupied: "Occupé",
@@ -98,7 +99,7 @@ const TEXT = {
     shop: "Inkoop", printers: "Printers & AMS", nothing: "Niets bij te kopen.", shelf: "Rek", shelves: "Alle, om te wisselen", hint_title: "Leeg laten voor de gewone naam",
     d_all: "Alles op één kaart: printers, AMS, opslag en inkoop", d_printer: "Wat er print, wanneer het klaar is en de kleuren in de AMS", d_storage: "Je rek in kleuren: tik er een aan om te zien wat er over is", d_shopping: "Kleuren om bij te kopen en wat er onderweg is",
     spools: ["{0} spoel", "{0} spoelen"], free: "{0} vrij", slot: "Plek {0}", empty: "Leeg", progress: "Voortgang", ready: "Klaar", left: "nog {0}", layer: "Laag {0}/{1}",
-    idle: "Gereed", prepare: "Bereidt voor", running: "Print", pause: "Gepauzeerd", finish: "Klaar", failed: "Mislukt", slicing: "Slicet", offline: "Uit", unknown: "Onbekend",
+    idle: "Gereed", prepare: "Bereidt voor", running: "Print", calibrating: "Kalibreert", pause: "Gepauzeerd", finish: "Klaar", failed: "Mislukt", slicing: "Slicet", offline: "Uit", unknown: "Onbekend",
     storage: "Opslag", in_ams: "in de AMS", no_slot: "Zonder plek", buy: "Bij te kopen", way: "Onderweg", colors: ["{0} kleur", "{0} kleuren"], open: "Tonen in PixxelSpool", close: "Sluiten",
     e_need: "Hiervoor moet in PixxelSpool (vanaf 1.4.0-beta.1) ‘{0}’ aanstaan (Opties › Apparaten en verbindingen › Home Assistant › In Home Assistant › Entiteiten).", e_off: "‘{0}’ staat uit in PixxelSpool (Opties › Apparaten en verbindingen › Home Assistant › In Home Assistant › Entiteiten).",
     e_storage: "Spoelen in de opslag (lijst)", e_shopping: "Bij te kopen", e_used: "Filament vandaag", no_printer: "Geen printer gevonden.", no_such: "Printer ‘{0}’ niet gevonden.", occupied: "Bezet",
@@ -485,16 +486,22 @@ class PixxelSpoolCard extends HTMLElement {
       + (hum != null ? `<span class="air ${hum <= max ? "ok" : hum <= max + 10 ? "warn" : "bad"}" title="${esc(t("humid", hum, max))}" role="img" aria-label="${esc(t("humid", hum, max))}">${icon("drop")}${hum}\u00a0%</span>` : "");
   }
 
+  /** The state of a printer in words. A calibration runs like a print, but is none. */
+  _word(p, t) {
+    const s = p.state?.state || "unknown";
+    return t(s === "unavailable" ? "offline" : calibrates(p) ? "calibrating" : s);
+  }
+
   /** Ring, name and state: the head of a printer on every card. */
   _head(p, t, more = "") {
     const s = p.state?.state || "unknown", cls = s === "running" || s === "finish" ? " go" : s === "pause" ? " warn" : s === "failed" ? " bad" : "";
-    return `<div class="prow">${this._ring(p, t)}<span class="n"><b>${esc(p.name)}</b><span class="state${cls}">${esc(t(s === "unavailable" ? "offline" : s))}</span></span>${more}</div>`;
+    return `<div class="prow">${this._ring(p, t)}<span class="n"><b>${esc(p.name)}</b><span class="state${cls}">${esc(this._word(p, t))}</span></span>${more}</div>`;
   }
 
   /** The running print: picture, name, layer, the bar and when it ends (a paused one has no end yet). */
   _job(p, t) {
     const s = p.state?.state, a = p.state?.attributes || {}, pct = num(p.progress?.state), min = num(p.remaining?.state); if (!BUSY.has(s)) return "";
-    const pic = this._pic(p), name = fileName(a.job), layer = a.layers ? t("layer", Math.round(a.layer || 0), Math.round(a.layers)) : "";
+    const pic = this._pic(p), name = calibrates(p) ? "" : fileName(a.job), layer = a.layers ? t("layer", Math.round(a.layer || 0), Math.round(a.layers)) : "";
     const end = min ? [s === "pause" ? "" : `${t("ready")} ${this._clock(min, t)}`, t("left", span(min))].filter(Boolean) : [];
     return `<div class="jb">${pic || name || layer ? `<div class="jh">${pic}<span class="n">${name ? `<b title="${esc(name)}">${esc(name)}</b>` : ""}${layer ? `<span class="q">${esc(layer)}</span>` : ""}</span></div>` : ""}<div class="ln${s === "pause" ? " warn" : ""}"><i style="width:${Math.max(0, Math.min(100, pct || 0))}%"></i></div>${
       end.length ? `<div class="en">${end.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div>`;
@@ -535,7 +542,7 @@ class PixxelSpoolCard extends HTMLElement {
   _pill(p, t) {
     const s = p.state?.state || "unknown", off = s === "offline" || s === "unavailable", busy = BUSY.has(s), pct = num(p.progress?.state), min = num(p.remaining?.state), k = "p:" + p.id, bubble = this._c.style === "bubble";
     const ams = this._shows("ams") || this._shows("mini"), units = off || !ams ? [] : p.units.filter((u) => u.slots.some((x) => x.s.state !== "unavailable")), cam = this._camOf(p), can = units.length || busy || cam || this._level(p) || this._says(p).length, open = this._open === k && can, el = can ? "button" : "div";
-    const line = [t(off ? "offline" : s), (bubble || s === "pause") && busy && pct != null ? `${Math.round(pct)} %` : "", busy && min && s !== "pause" ? t("until", this._clock(min, t)) : ""].filter(Boolean).join(" · ");
+    const line = [this._word(p, t), (bubble || s === "pause") && busy && pct != null ? `${Math.round(pct)} %` : "", busy && min && s !== "pause" ? t("until", this._clock(min, t)) : ""].filter(Boolean).join(" · ");
     return `<div class="pl${busy ? " go" : ""}${s === "pause" ? " warn" : s === "failed" ? " bad" : s === "finish" ? " done" : ""}"><${el} class="pill" ${can ? `type="button" data-k="${esc(k)}" aria-expanded="${!!open}"` : ""}>${
       bubble ? `<span class="fill" style="width:${busy ? Math.max(0, Math.min(100, pct || 0)) : 0}%"></span><span class="ci">${this._pic(p) || (s === "finish" ? icon("done") : s === "failed" ? icon("bad") : icon("printer"))}${s === "failed" ? "" : this._badge(p, t)}</span>` : this._ring(p, t)}<span class="n"><b>${esc(p.name)}</b><span class="q">${esc(line)}</span></span>${this._dots(units, busy)}</${el}>${
       open ? `<div class="more${this._fresh === "open" ? " fresh" : ""}">${this._notes(p, t)}${this._job(p, t)}${this._camera(p, t)}${this._units(p, units, t, busy)}${cam ? `<div class="cl">${this._camBtn(p, t, true)}</div>` : ""}</div>` : ""}</div>`;

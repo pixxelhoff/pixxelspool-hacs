@@ -259,6 +259,7 @@ class PrinterState(PrinterEntity, SensorEntity):
     def extra_state_attributes(self):
         p = self.printer or {}
         return {"job": p.get("job"), "layer": p.get("layer"), "layers": p.get("layers"),
+                "calibration": bool(p.get("calibration")),      # it runs like a print, but is none: the state stays "running"
                 # from PixxelSpool 1.5 on: why it paused, and of every AMS the humidity (max: good up to here) and the drying that runs
                 "messages": p.get("messages") or [], "ams": p.get("units") or []}
 
