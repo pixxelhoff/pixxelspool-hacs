@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 – Calibrating is not printing
 
 - **Fixed:** while a printer calibrates, the cards say *Calibrating* instead of *Printing*. The state sensor stays at *Printing*, so automations keep
   working; it has the new attribute `calibration`.
